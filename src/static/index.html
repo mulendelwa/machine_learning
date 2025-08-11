@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Application ML - Diagnostic Maladies Cardiaques</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+        
+        .content {
+            padding: 40px;
+        }
+        
+        .models-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+        
+        .model-card {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 25px;
+            border: 2px solid #e9ecef;
+            transition: all 0.3s ease;
+        }
+        
+        .model-card:hover {
+            border-color: #667eea;
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+        
+        .model-card h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.4em;
+        }
+        
+        .model-card p {
+            color: #666;
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s ease;
+        }
+        
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            font-weight: 600;
+        }
+        
+        .result.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .result.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .result.warning {
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            margin: 20px 0;
+        }
+        
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🫀 Application ML - Diagnostic Maladies Cardiaques</h1>
+            <p>Trois modèles de Machine Learning pour l'analyse et la prédiction des maladies cardiaques</p>
+        </div>
+        
+        <div class="content">
+            <div class="models-grid">
+                <!-- Modèle Random Forest -->
+                <div class="model-card">
+                    <h3>🌳 Modèle Random Forest</h3>
+                    <p>Prédiction basée sur des données numériques (âge, tension, cholestérol, etc.)</p>
+                    
+                    <form id="rf-form">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="age">Âge</label>
+                                <input type="number" id="age" name="age" min="1" max="120" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="sex">Sexe</label>
+                                <select id="sex" name="sex" required>
+                                    <option value="">Sélectionner</option>
+                                    <option value="1">Homme</option>
+                                    <option value="0">Femme</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="cp">Type de douleur thoracique</label>
+                                <select id="cp" name="cp" required>
+                                    <option value="">Sélectionner</option>
+                                    <option value="0">Asymptomatique</option>
+                                    <option value="1">Angine atypique</option>
+                                    <option value="2">Douleur non-angineuse</option>
+                                    <option value="3">Angine typique</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="trestbps">Tension artérielle au repos</label>
+                                <input type="number" id="trestbps" name="trestbps" min="80" max="200" required>
+                            </div>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="chol">Cholestérol sérique (mg/dl)</label>
+                                <input type="number" id="chol" name="chol" min="100" max="600" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="fbs">Glycémie à jeun > 120 mg/dl</label>
+                                <select id="fbs" name="fbs" required>
+                                    <option value="">Sélectionner</option>
+                                    <option value="1">Oui</option>
+                                    <option value="0">Non</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="restecg">Résultats ECG au repos</label>
+                                <select id="restecg" name="restecg" required>
+                                    <option value="">Sélectionner</option>
+                                    <option value="0">Normal</option>
+                                    <option value="1">Anomalie ST-T</option>
+                                    <option value="2">Hypertrophie ventriculaire</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="thalach">Fréquence cardiaque maximale</label>
+                                <input type="number" id="thalach" name="thalach" min="60" max="220" required>
+                            </div>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="exang">Angine induite par l'exercice</label>
+                                <select id="exang" name="exang" required>
+                                    <option value="">Sélectionner</option>
+                                    <option value="1">Oui</option>
+                                    <option value="0">Non</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="oldpeak">Dépression ST induite par l'exercice</label>
+                                <input type="number" id="oldpeak" name="oldpeak" step="0.1" min="0" max="10" required>
+                            </div>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="slope">Pente du segment ST</label>
+                                <select id="slope" name="slope" required>
+                                    <option value="">Sélectionner</option>
+                                    <option value="0">Descendante</option>
+                                    <option value="1">Plate</option>
+                                    <option value="2">Ascendante</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="ca">Nombre de vaisseaux colorés par fluoroscopie</label>
+                                <select id="ca" name="ca" required>
+                                    <option value="">Sélectionner</option>
+                                    <option value="0">0</option>
+                                    <option value="1">1</option>
+                                    <option value="2">2</option>
+                                    <option value="3">3</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="thal">Thalassémie</label>
+                            <select id="thal" name="thal" required>
+                                <option value="">Sélectionner</option>
+                                <option value="1">Défaut fixe</option>
+                                <option value="2">Normal</option>
+                                <option value="3">Défaut réversible</option>
+                            </select>
+                        </div>
+                        
+                        <button type="submit" class="btn">Analyser avec Random Forest</button>
+                    </form>
+                    
+                    <div class="loading" id="rf-loading">
+                        <div class="spinner"></div>
+                        <p>Analyse en cours...</p>
+                    </div>
+                    
+                    <div id="rf-result"></div>
+                </div>
+                
+                <!-- Modèle NLP -->
+                <div class="model-card">
+                    <h3>📝 Modèle NLP</h3>
+                    <p>Classification de textes médicaux en français</p>
+                    
+                    <form id="nlp-form">
+                        <div class="form-group">
+                            <label for="nlp-text">Texte médical à analyser</label>
+                            <textarea id="nlp-text" name="text" placeholder="Exemple: Le patient présente des douleurs thoraciques et une fatigue..." required></textarea>
+                        </div>
+                        
+                        <button type="submit" class="btn">Analyser avec NLP</button>
+                    </form>
+                    
+                    <div class="loading" id="nlp-loading">
+                        <div class="spinner"></div>
+                        <p>Analyse en cours...</p>
+                    </div>
+                    
+                    <div id="nlp-result"></div>
+                </div>
+                
+                <!-- Modèle LLM -->
+                <div class="model-card">
+                    <h3>🤖 Modèle LLM</h3>
+                    <p>Analyse avancée avec Large Language Model</p>
+                    
+                    <form id="llm-form">
+                        <div class="form-group">
+                            <label for="llm-text">Description médicale à analyser</label>
+                            <textarea id="llm-text" name="text" placeholder="Exemple: Historique familial de problèmes cardiaques, surveillance nécessaire..." required></textarea>
+                        </div>
+                        
+                        <button type="submit" class="btn">Analyser avec LLM</button>
+                    </form>
+                    
+                    <div class="loading" id="llm-loading">
+                        <div class="spinner"></div>
+                        <p>Analyse en cours...</p>
+                    </div>
+                    
+                    <div id="llm-result"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Fonction utilitaire pour afficher les résultats
+        function showResult(elementId, message, type = 'success') {
+            const resultDiv = document.getElementById(elementId);
+            resultDiv.innerHTML = message;
+            resultDiv.className = `result ${type}`;
+            resultDiv.style.display = 'block';
+        }
+
+        // Fonction utilitaire pour afficher/masquer le loading
+        function toggleLoading(loadingId, show) {
+            const loadingDiv = document.getElementById(loadingId);
+            loadingDiv.style.display = show ? 'block' : 'none';
+        }
+
+        // Gestionnaire pour le modèle Random Forest
+        document.getElementById('rf-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            toggleLoading('rf-loading', true);
+            document.getElementById('rf-result').style.display = 'none';
+            
+            const formData = new FormData(this);
+            const data = {};
+            
+            // Convertir les données du formulaire en objet
+            for (let [key, value] of formData.entries()) {
+                data[key] = parseFloat(value);
+            }
+            
+            try {
+                const response = await fetch('/api/predict/random_forest', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(data)
+                });
+                
+                const result = await response.json();
+                
+                if (response.ok) {
+                    const probability = (result.probability_disease * 100).toFixed(1);
+                    const message = `
+                        <strong>${result.message}</strong><br>
+                        Probabilité de maladie cardiaque: ${probability}%<br>
+                        Probabilité de santé: ${(result.probability_healthy * 100).toFixed(1)}%
+                    `;
+                    const type = result.prediction === 1 ? 'warning' : 'success';
+                    showResult('rf-result', message, type);
+                } else {
+                    showResult('rf-result', `Erreur: ${result.error}`, 'error');
+                }
+            } catch (error) {
+                showResult('rf-result', `Erreur de connexion: ${error.message}`, 'error');
+            } finally {
+                toggleLoading('rf-loading', false);
+            }
+        });
+
+        // Gestionnaire pour le modèle NLP
+        document.getElementById('nlp-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            toggleLoading('nlp-loading', true);
+            document.getElementById('nlp-result').style.display = 'none';
+            
+            const formData = new FormData(this);
+            const data = {
+                text: formData.get('text')
+            };
+            
+            try {
+                const response = await fetch('/api/predict/nlp', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(data)
+                });
+                
+                const result = await response.json();
+                
+                if (response.ok) {
+                    const message = `
+                        <strong>${result.message}</strong><br>
+                        Classification: ${result.prediction}
+                    `;
+                    const type = result.prediction === 'maladie_cardiaque' ? 'warning' : 'success';
+                    showResult('nlp-result', message, type);
+                } else {
+                    showResult('nlp-result', `Erreur: ${result.error}`, 'error');
+                }
+            } catch (error) {
+                showResult('nlp-result', `Erreur de connexion: ${error.message}`, 'error');
+            } finally {
+                toggleLoading('nlp-loading', false);
+            }
+        });
+
+        // Gestionnaire pour le modèle LLM
+        document.getElementById('llm-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            toggleLoading('llm-loading', true);
+            document.getElementById('llm-result').style.display = 'none';
+            
+            const formData = new FormData(this);
+            const data = {
+                text: formData.get('text')
+            };
+            
+            try {
+                const response = await fetch('/api/predict/llm', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(data)
+                });
+                
+                const result = await response.json();
+                
+                if (response.ok) {
+                    const message = `
+                        <strong>${result.message}</strong><br>
+                        Texte analysé: "${result.text_analyzed}"
+                    `;
+                    const type = result.prediction === 'maladie_cardiaque' ? 'warning' : 'success';
+                    showResult('llm-result', message, type);
+                } else {
+                    showResult('llm-result', `Erreur: ${result.error}`, 'error');
+                }
+            } catch (error) {
+                showResult('llm-result', `Erreur de connexion: ${error.message}`, 'error');
+            } finally {
+                toggleLoading('llm-loading', false);
+            }
+        });
+    </script>
+</body>
+</html>
+
